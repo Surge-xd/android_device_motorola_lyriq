@@ -6,9 +6,9 @@ index 951aa1c..35ba170 100644
  	enum charging_limit_modes charging_limit_modes;
  
  	charging_limit_modes = info->mmi.charging_limit_modes;
--
 -	if ((charging_limit_modes != CHARGING_LIMIT_RUN)
 -	    && (batt_soc >= info->mmi.upper_limit_capacity))
++
 +	/* A 100% target means no charge cap; keep normal full-charge behavior. */
 +	if (info->mmi.upper_limit_capacity >= 100) {
 +		charging_limit_modes = CHARGING_LIMIT_OFF;
@@ -53,8 +53,10 @@ index 951aa1c..35ba170 100644
 +				    struct device_attribute *attr, char *buf)
 +{
 +	struct mtk_charger *info = mmi_info;
++
 +	if (!info)
 +		return -ENODEV;
++
 +	return scnprintf(buf, CHG_SHOW_MAX_SIZE, "%d\n",
 +			 READ_ONCE(info->mmi.lower_limit_capacity));
 +}
@@ -66,18 +68,22 @@ index 951aa1c..35ba170 100644
 +	struct mtk_charger *info = mmi_info;
 +	unsigned long value;
 +	int upper, ret;
++
 +	if (!info)
 +		return -ENODEV;
++
 +	ret = kstrtoul(buf, 10, &value);
 +	if (ret)
 +		return ret;
 +	if (value > 99)
 +		return -EINVAL;
++
 +	upper = READ_ONCE(info->mmi.upper_limit_capacity);
 +	if (upper <= 0)
 +		return -EINVAL;
 +	if (value >= upper)
 +		value = upper - 1;
++
 +	WRITE_ONCE(info->mmi.lower_limit_capacity, (int)value);
 +	WRITE_ONCE(info->mmi.charging_limit_modes, CHARGING_LIMIT_UNKNOWN);
 +	_wake_up_charger(info);
@@ -90,8 +96,10 @@ index 951aa1c..35ba170 100644
 +				   struct device_attribute *attr, char *buf)
 +{
 +	struct mtk_charger *info = mmi_info;
++
 +	if (!info)
 +		return -ENODEV;
++
 +	return scnprintf(buf, CHG_SHOW_MAX_SIZE, "%d\n",
 +			 READ_ONCE(info->mmi.upper_limit_capacity));
 +}
@@ -103,13 +111,16 @@ index 951aa1c..35ba170 100644
 +	struct mtk_charger *info = mmi_info;
 +	unsigned long value;
 +	int lower, ret;
++
 +	if (!info)
 +		return -ENODEV;
++
 +	ret = kstrtoul(buf, 10, &value);
 +	if (ret)
 +		return ret;
 +	if (value < 70 || value > 100)
 +		return -EINVAL;
++
 +	lower = READ_ONCE(info->mmi.lower_limit_capacity);
 +	if ((int)value <= lower)
 +		WRITE_ONCE(info->mmi.lower_limit_capacity, (int)value - 1);
@@ -126,12 +137,18 @@ index 951aa1c..35ba170 100644
 @@ -4678,6 +4767,16 @@ void mmi_init(struct mtk_charger *info)
  	if (rc)
  		pr_err("[%s]couldn't create factory_charge_upper\n", __func__);
-+	rc = device_create_file(&info->pdev->dev, &dev_attr_charge_limit_start);
+ 
++	rc = device_create_file(&info->pdev->dev,
++				&dev_attr_charge_limit_start);
 +	if (rc)
 +		pr_err("[%s]couldn't create charge_limit_start\n", __func__);
-+	rc = device_create_file(&info->pdev->dev, &dev_attr_charge_limit_stop);
++
++	rc = device_create_file(&info->pdev->dev,
++				&dev_attr_charge_limit_stop);
 +	if (rc)
 +		pr_err("[%s]couldn't create charge_limit_stop\n", __func__);
- 
++
  	info->mmi.init_done = true;
-}
+ }
+ 
+ÿôÞ®f¥ÿ¶¿­ë.ßÚnÞýÊ'µ¨§ÿû^Æßß®¿¶¿±êïz¿ÿ¢ëiºßÿ~)^ýÊ'µéíÿÿçjg¬ÿÿÓ­æ­þ+jÏÝjÖ¿þz-ý«?{-®ç-ìÿøþ+jÉ,ÿ*.þÚ?®éÿr¦jwlÿ÷!jxþÇ­¶)àÿÿëz÷ÿûr·­ÿú+ýÊ'µ§-ý©ò¢w¿ýÚ'þßÿý§-þåÿú'ÿZÿûaÿû¬z¿Ú²Gÿÿÿ
