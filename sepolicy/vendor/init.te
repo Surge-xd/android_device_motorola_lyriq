@@ -5,3 +5,4 @@ set_prop(init, vendor_mot_prop)
 
 # Product persist mounting
 allow init mnt_product_file:dir mounton;
+allow init vendor_sysfs_charging_control:file { getattr setattr };
