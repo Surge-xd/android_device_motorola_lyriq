@@ -189,8 +189,20 @@ PRODUCT_COPY_FILES += \
 
 # Health
 PRODUCT_PACKAGES += \
-    android.hardware.health-service.example \
-    android.hardware.health-service.example_recovery
+    android.hardware.health-service.mediatek \
+    android.hardware.health-service.mediatek-recovery \
+    vendor.lineage.health-service.default
+
+# Lineage Health: MTK fast-charge mode and battery charge limit.
+$(call soong_config_set,lineage_health,fast_charge_node,/sys/class/power_supply/mtk-master-charger/voltage_max)
+$(call soong_config_set,lineage_health,fast_charge_value_none,0)
+$(call soong_config_set,lineage_health,fast_charge_value_fast_charge,1)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_toggle,false)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_deadline,false)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_limit,true)
+$(call soong_config_set,lineage_health,charging_control_limit_start_path,/sys/devices/platform/charger/charge_limit_start)
+$(call soong_config_set,lineage_health,charging_control_limit_stop_path,/sys/devices/platform/charger/charge_limit_stop)
 
 # Keymint
 PRODUCT_PACKAGES += \
