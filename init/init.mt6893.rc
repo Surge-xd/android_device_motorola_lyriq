@@ -1036,3 +1036,21 @@ service osi /system/bin/osi
     disabled
     oneshot
     #seclabel u:r:osi:s0
+
+service vendor.hwcomposer /vendor/bin/hw/android.hardware.graphics.composer@3.3-service
+    class hal animation
+    user system
+    group graphics drmrpc
+    capabilities SYS_NICE
+    onrestart restart surfaceflinger
+    task_profiles ProcessCapacityHigh HighPerformance
+    override
+
+service vendor.mediatek.hardware.mms-default /vendor/bin/hw/vendor.mediatek.hardware.mms-service
+    interface aidl vendor.mediatek.hardware.mms.IMms/default
+    class main
+    user system
+    group system graphics
+    capabilities SYS_NICE
+    task_profiles ProcessCapacityHigh HighPerformance
+    override
