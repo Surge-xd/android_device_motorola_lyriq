@@ -197,3 +197,8 @@
 
 #MTK In-House TEE
 /dev/ttyACM0              0660   radio      radio
+
+# Lineage Health charging controls
+/sys/devices/platform/charger                   charge_limit_start 0660 system system
+/sys/devices/platform/charger                   charge_limit_stop  0660 system system
+/sys/devices/platform/charger/power_supply/mtk-master-charger voltage_max 0660 system system
