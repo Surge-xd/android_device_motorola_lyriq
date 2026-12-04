@@ -1035,3 +1035,10 @@ service osi /system/bin/osi
     disabled
     oneshot
     #seclabel u:r:osi:s0
+
+# Lineage Health charging controls (the attributes are created by the charger driver).
+on property:sys.boot_completed=1
+    chown system system /sys/devices/platform/charger/charge_limit_start
+    chmod 0660 /sys/devices/platform/charger/charge_limit_start
+    chown system system /sys/devices/platform/charger/charge_limit_stop
+    chmod 0660 /sys/devices/platform/charger/charge_limit_stop

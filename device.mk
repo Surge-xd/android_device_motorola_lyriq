@@ -188,7 +188,16 @@ PRODUCT_COPY_FILES += \
 # Health
 PRODUCT_PACKAGES += \
     android.hardware.health-service.mediatek \
-    android.hardware.health-service.mediatek-recovery
+    android.hardware.health-service.mediatek-recovery \
+    vendor.lineage.health-service.default
+
+# Lineage Health: battery charge limit.
+$(call soong_config_set_bool,lineage_health,charging_control_supports_toggle,false)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_deadline,false)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_limit,true)
+$(call soong_config_set,lineage_health,charging_control_limit_start_path,/sys/devices/platform/charger/charge_limit_start)
+$(call soong_config_set,lineage_health,charging_control_limit_stop_path,/sys/devices/platform/charger/charge_limit_stop)
 
 # Keymint
 PRODUCT_PACKAGES += \

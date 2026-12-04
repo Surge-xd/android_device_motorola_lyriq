@@ -1,0 +1,3 @@
+# Allow the Lineage Health extension to access only the labeled lyriq charging controls.
+allow hal_lineage_health_default vendor_sysfs_charging_control:dir search;
+allow hal_lineage_health_default vendor_sysfs_charging_control:file rw_file_perms;

@@ -1,0 +1,153 @@
+diff --git a/drivers/power/supply/mtk_charger.c b/drivers/power/supply/mtk_charger.c
+index 951aa1c..35ba170 100644
+--- a/drivers/power/supply/mtk_charger.c
++++ b/drivers/power/supply/mtk_charger.c
+@@ -3239,12 +3239,17 @@ void update_charging_limit_modes(struct mtk_charger *info, int batt_soc)
+ 	enum charging_limit_modes charging_limit_modes;
+ 
+ 	charging_limit_modes = info->mmi.charging_limit_modes;
+-	if ((charging_limit_modes != CHARGING_LIMIT_RUN)
+-	    && (batt_soc >= info->mmi.upper_limit_capacity))
++
++	/* A 100% target means no charge cap; keep normal full-charge behavior. */
++	if (info->mmi.upper_limit_capacity >= 100) {
++		charging_limit_modes = CHARGING_LIMIT_OFF;
++	} else if ((charging_limit_modes != CHARGING_LIMIT_RUN)
++		   && (batt_soc >= info->mmi.upper_limit_capacity)) {
+ 		charging_limit_modes = CHARGING_LIMIT_RUN;
+-	else if ((charging_limit_modes != CHARGING_LIMIT_OFF)
+-		   && (batt_soc <= info->mmi.lower_limit_capacity))
++	} else if ((charging_limit_modes != CHARGING_LIMIT_OFF)
++		   && (batt_soc <= info->mmi.lower_limit_capacity)) {
+ 		charging_limit_modes = CHARGING_LIMIT_OFF;
++	}
+ 
+ 	if (charging_limit_modes != info->mmi.charging_limit_modes)
+ 		info->mmi.charging_limit_modes = charging_limit_modes;
+@@ -4054,7 +4059,7 @@ static void mmi_charger_check_status(struct mtk_charger *info)
+ 		goto end_check;
+ 	}
+ 
+-	if (mmi->enable_charging_limit && mmi->is_factory_image)
++	if (mmi->enable_charging_limit)
+ 		update_charging_limit_modes(info, batt_soc);
+ 
+ 	mmi_find_temp_zone(info, batt_temp, batt_mv);
+@@ -4373,8 +4378,9 @@ static int parse_mmi_dt(struct mtk_charger *info, struct device *dev)
+ 		info->mmi.chrg_iterm = 150;
+ 	 info->mmi.back_chrg_iterm = info->mmi.chrg_iterm;
+ 
++	/* Enabled by default on lyriq; DT can explicitly disable this feature. */
+ 	info->mmi.enable_charging_limit =
+-		of_property_read_bool(node, "mmi,enable-charging-limit");
++		!of_property_read_bool(node, "mmi,disable-charging-limit");
+ 
+ 	rc = of_property_read_u32(node, "mmi,upper-limit-capacity",
+ 				  &info->mmi.upper_limit_capacity);
+@@ -4534,6 +4540,89 @@ static DEVICE_ATTR(factory_charge_upper, 0444,
+ 		factory_charge_upper_show,
+ 		NULL);
+ 
++/* The start threshold is the SOC at which charging may resume. */
++static ssize_t charge_limit_start_show(struct device *dev,
++				    struct device_attribute *attr, char *buf)
++{
++	struct mtk_charger *info = mmi_info;
++
++	if (!info)
++		return -ENODEV;
++
++	return scnprintf(buf, CHG_SHOW_MAX_SIZE, "%d\n",
++			 READ_ONCE(info->mmi.lower_limit_capacity));
++}
++
++static ssize_t charge_limit_start_store(struct device *dev,
++				     struct device_attribute *attr,
++				     const char *buf, size_t count)
++{
++	struct mtk_charger *info = mmi_info;
++	unsigned long value;
++	int upper, ret;
++
++	if (!info)
++		return -ENODEV;
++
++	ret = kstrtoul(buf, 10, &value);
++	if (ret)
++		return ret;
++	if (value > 99)
++		return -EINVAL;
++
++	upper = READ_ONCE(info->mmi.upper_limit_capacity);
++	if (upper <= 0)
++		return -EINVAL;
++	if (value >= upper)
++		value = upper - 1;
++
++	WRITE_ONCE(info->mmi.lower_limit_capacity, (int)value);
++	WRITE_ONCE(info->mmi.charging_limit_modes, CHARGING_LIMIT_UNKNOWN);
++	_wake_up_charger(info);
++	return count;
++}
++static DEVICE_ATTR_RW(charge_limit_start);
++
++/* The stop threshold is the maximum battery SOC selected in Settings. */
++static ssize_t charge_limit_stop_show(struct device *dev,
++				   struct device_attribute *attr, char *buf)
++{
++	struct mtk_charger *info = mmi_info;
++
++	if (!info)
++		return -ENODEV;
++
++	return scnprintf(buf, CHG_SHOW_MAX_SIZE, "%d\n",
++			 READ_ONCE(info->mmi.upper_limit_capacity));
++}
++
++static ssize_t charge_limit_stop_store(struct device *dev,
++				    struct device_attribute *attr,
++				    const char *buf, size_t count)
++{
++	struct mtk_charger *info = mmi_info;
++	unsigned long value;
++	int lower, ret;
++
++	if (!info)
++		return -ENODEV;
++
++	ret = kstrtoul(buf, 10, &value);
++	if (ret)
++		return ret;
++	if (value < 70 || value > 100)
++		return -EINVAL;
++
++	lower = READ_ONCE(info->mmi.lower_limit_capacity);
++	if ((int)value <= lower)
++		WRITE_ONCE(info->mmi.lower_limit_capacity, (int)value - 1);
++	WRITE_ONCE(info->mmi.upper_limit_capacity, (int)value);
++	WRITE_ONCE(info->mmi.charging_limit_modes, CHARGING_LIMIT_UNKNOWN);
++	_wake_up_charger(info);
++	return count;
++}
++static DEVICE_ATTR_RW(charge_limit_stop);
++
+ static ssize_t force_demo_mode_store(struct device *dev,
+ 				struct device_attribute *attr,
+ 				const char *buf, size_t count)
+@@ -4678,6 +4767,16 @@ void mmi_init(struct mtk_charger *info)
+ 	if (rc)
+ 		pr_err("[%s]couldn't create factory_charge_upper\n", __func__);
+ 
++	rc = device_create_file(&info->pdev->dev,
++				&dev_attr_charge_limit_start);
++	if (rc)
++		pr_err("[%s]couldn't create charge_limit_start\n", __func__);
++
++	rc = device_create_file(&info->pdev->dev,
++				&dev_attr_charge_limit_stop);
++	if (rc)
++		pr_err("[%s]couldn't create charge_limit_stop\n", __func__);
++
+ 	info->mmi.init_done = true;
+ }
+ 
