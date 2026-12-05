@@ -31,3 +31,6 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
 
 # Stock Motorola Dolby Atmos integration
 $(call inherit-product, device/motorola/lyriq/dolby.mk)
+
+# Stock Motorola Camera and image-tuning integration
+$(call inherit-product, device/motorola/lyriq/moto-camera3/product.mk)

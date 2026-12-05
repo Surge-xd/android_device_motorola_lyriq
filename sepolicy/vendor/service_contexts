@@ -1,4 +1,4 @@
-motorola.hardware.camera.imgtuner.aidl.IImageTuning/default          u:object_r:hal_camera_service:s0
+motorola.hardware.camera.imgtuner.aidl.IImageTuning/default          u:object_r:hal_imagetuner_aidl_service:s0
 
 motorola.hardware.audio.radar2.IAudioRadar/default u:object_r:hal_audio_service:s0
 
