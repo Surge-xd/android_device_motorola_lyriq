@@ -217,6 +217,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     MotoActionsLyriq
 
+# MotoSimSwitch
+PRODUCT_PACKAGES += \
+    MotoSimSwitch
+
 # NFC
 PRODUCT_PACKAGES += \
     android.hardware.nfc-service.nxp \
