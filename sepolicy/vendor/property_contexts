@@ -38,3 +38,7 @@ vendor.hw.touch.status u:object_r:vendor_mot_prop:s0 exact string
 # TEE storage readiness
 vendor.mtk.ufs.trustonic.ta.ready u:object_r:vendor_tee_storage_prop:s0 exact string
 vendor.mtk.ufs.gz.com.android.trusty.storage.proxy.ready u:object_r:vendor_tee_storage_prop:s0 exact string
+
+# Dolby Atmos
+ro.vendor.dolby.                       u:object_r:vendor_mot_dolby_prop:s0
+persist.vendor.audio.dolby.tws_tuning  u:object_r:vendor_mot_dolby_prop:s0

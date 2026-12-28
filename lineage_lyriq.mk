@@ -28,3 +28,6 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceName=lyriq_g \
     BuildDesc="lyriq_g-user 15 V1TLS35.73-60-3-18 c7a538-06a2b release-keys" \
     BuildFingerprint=motorola/lyriq_g/lyriq:15/V1TLS35.73-60-3-18/c7a538-06a2b:user/release-keys
+
+# Stock Motorola Dolby Atmos integration
+$(call inherit-product, device/motorola/lyriq/dolby.mk)

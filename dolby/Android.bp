@@ -1,0 +1,75 @@
+// Motorola framework shared libraries required by the stock APK manifests.
+java_import {
+    name: "moto-settings",
+    jars: ["prebuilt/moto-settings.jar"],
+    installable: false,
+}
+
+java_import {
+    name: "com.motorola.frameworks.core.addon",
+    jars: ["prebuilt/com.motorola.frameworks.core.addon.jar"],
+    installable: false,
+}
+
+java_import {
+    name: "motoaudioeffectsdk",
+    jars: ["prebuilt/motoaudioeffectsdk.jar"],
+    installable: false,
+}
+
+android_app_import {
+    name: "MotoDolbyDax3",
+    apk: "prebuilt/MotoDolbyDax3.apk",
+    presigned: true,
+    preprocessed: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    uses_libs: ["com.motorola.frameworks.core.addon"],
+    optional_uses_libs: [
+        "moto-checkin",
+        "moto-settings",
+        "motoaudioeffectsdk",
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
+    enforce_uses_libs: false,
+}
+
+android_app_import {
+    name: "daxService",
+    apk: "prebuilt/daxService.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+android_app_import {
+    name: "MotorolaSettingsProvider",
+    apk: "prebuilt/MotorolaSettingsProvider.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    uses_libs: ["moto-settings"],
+    enforce_uses_libs: false,
+}
+
+android_app_import {
+    name: "MotoSstSoundService",
+    apk: "prebuilt/MotoSstSoundService.apk",
+    presigned: true,
+    preprocessed: true,
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    optional_uses_libs: ["moto-settings"],
+    enforce_uses_libs: false,
+}

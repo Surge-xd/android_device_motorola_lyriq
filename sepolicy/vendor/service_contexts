@@ -3,3 +3,6 @@ motorola.hardware.camera.imgtuner.aidl.IImageTuning/default          u:object_r:
 motorola.hardware.audio.radar2.IAudioRadar/default u:object_r:hal_audio_service:s0
 
 com.motorola.hardware.biometric.fingerprint.IMotoFingerPrint/default u:object_r:hal_fingerprint_service:s0
+
+# Dolby DMS AIDL HAL
+vendor.dolby.dms.IDms/default    u:object_r:hal_aidl_dms_service:s0
