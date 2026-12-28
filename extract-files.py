@@ -83,6 +83,9 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/hw/android.hardware.soundtrigger3-impl.so': blob_fixup()
         .replace_needed('android.media.audio.common.types-V5-ndk.so', 'android.media.audio.common.types-V3-ndk.so')
         .replace_needed('libaudio_aidl_conversion_common_ndk.so', 'libaudio_aidl_conversion_common_ndk_prebuilt.so'),
+    'vendor/lib64/libgpu_aux.so': blob_fixup()
+        .sig_replace('f3 03 00 aa e8 07 00 f9 22 24 00 94', 'f3 03 00 aa e8 07 00 f9 1f 20 03 d5')
+        .sig_replace('f4 4f 42 a9 f6 57 41 a9 fd 7b c3 a8 92 23 00 14', 'f4 4f 42 a9 f6 57 41 a9 fd 7b c3 a8 c0 03 5f d6'),
     'vendor/lib64/hw/audio.primary.mt6893.so': blob_fixup()
         .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so'),
     'vendor/lib64/mt6893/libneuron_adapter_mgvi.so': blob_fixup()
